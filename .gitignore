@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Env / Secrets (NEVER commit these!)
+.env
+client_secret*.json
+token.json
+
+# Generated media / temp
+output/
+tmp/
+*.mp4
+*.mp3
+*.wav
+*.png
+!assets/logo.png
+!assets/outro.mp4
+
+# Cached fonts
+.fonts/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,102 @@
+name: Darshan Fx - 24/7 YouTube Shorts Bot
+
+on:
+  schedule:
+    # Har 2 ghante mein 1 Short (9 Shorts/day)
+    # IST Times: 8 AM, 10 AM, 12 PM, 2 PM, 4 PM, 6 PM, 8 PM, 10 PM, 12 AM IST
+    - cron: '30 2,4,6,8,10,12,14,16,18 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Sirf video generate karo (YouTube upload skip karo)?'
+        required: false
+        type: boolean
+        default: false
+      privacy:
+        description: 'Video privacy status'
+        required: false
+        type: choice
+        default: 'public'
+        options:
+          - public
+          - unlisted
+          - private
+
+concurrency:
+  group: darshanfx-shorts-upload
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Cache Poppins fonts
+        uses: actions/cache@v4
+        with:
+          path: .fonts
+          key: poppins-fonts-v1
+
+      - name: Install FFmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate & Upload YouTube Short
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PRIVACY: ${{ inputs.privacy || vars.YOUTUBE_PRIVACY || 'public' }}
+          TTS_VOICE: ${{ vars.TTS_VOICE || 'hi-IN-MadhurNeural' }}
+          TTS_RATE: ${{ vars.TTS_RATE || '+8%' }}
+          CHANNEL_NAME: ${{ vars.CHANNEL_NAME || 'DARSHAN FX' }}
+          CHANNEL_HANDLE: ${{ vars.CHANNEL_HANDLE || '@DarshanFx01' }}
+          CHANNEL_TAGLINE: ${{ vars.CHANNEL_TAGLINE || 'DESIGNING YOUR IMAGINATION' }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: python scripts/main.py
+
+      - name: Save preview video artifact (dry-run only)
+        if: inputs.dry_run == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-short-mp4
+          path: output/*.mp4
+          retention-days: 3
+
+      - name: Save upload history state
+        if: inputs.dry_run != true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet state/history.json; then
+            git add state/history.json
+            git commit -m "chore: update Shorts upload history [skip ci]"
+            git pull --rebase origin "${{ github.ref_name }}"
+            git push origin "HEAD:${{ github.ref_name }}"
+          else
+            echo "No history change to commit."
+          fi
