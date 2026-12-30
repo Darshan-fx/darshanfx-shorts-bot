@@ -11,20 +11,21 @@ Ye folder ek **100% Free, No-API-Key (no OpenAI/Gemini billing)** YouTube Shorts
 
 ---
 
-## Step 1: Separate GitHub Repo Banayein (Bahut Zaroori!)
-Is folder ko apni `darshanfx` website repo ke andar **push mat karna** (warna har 4 ghante Vercel website rebuild hogi).
+## Step 1: Code Ko GitHub Repo Par Push Karo
+✅ Repo already ban chuka hai: **`https://github.com/Darshan-fx/darshanfx-shorts-bot`** (Private)
+✅ Local folder alag aa chuka hai: **`D:\WEB Projects\youtube-shorts-automation`** (`git init` aur initial commit already done!)
 
-1. GitHub par jao → **New repository** → naam rakho `darshanfx-shorts-bot` (**Private** rakho).
-2. Terminal mein `d:\darshanfx\youtube-shorts-automation` folder ke andar ye run karo:
-   ```powershell
-   cd d:\darshanfx\youtube-shorts-automation
-   git init
-   git add .
-   git commit -m "Initial Darshan Fx 24/7 Shorts automation"
-   git branch -M main
-   git remote add origin https://github.com/Darshan-fx/darshanfx-shorts-bot.git
-   git push -u origin main
-   ```
+Bas PowerShell open karke ye 4 commands copy-paste karo:
+
+```powershell
+cd "D:\WEB Projects\youtube-shorts-automation"
+git remote add origin https://github.com/Darshan-fx/darshanfx-shorts-bot.git
+git branch -M main
+git push -u origin main
+```
+
+> Note: Agar `remote origin already exists` aaye, to pehle `git remote set-url origin https://github.com/Darshan-fx/darshanfx-shorts-bot.git` run karke `git push -u origin main` chalana.
+> Folder ko apni `darshanfx` website repo mein kabhi push mat karna (warna har 2 ghante Vercel rebuild hogi).
 
 ---
 
@@ -38,15 +39,15 @@ Is folder ko apni `darshanfx` website repo ke andar **push mat karna** (warna ha
    - **Publish status**: **"In production"** karo ya test user rakho — **NOTE:** Testing mode mein refresh token 7 din mein expire ho sakta hai! **In Production** par click karoge toh refresh token **expire nahi hoga**. (Warning screen aaye to *Advanced → Go to app* click karke login kar lena.)
 5. **APIs & Services → Credentials → Create Credentials → OAuth client ID**:
    - Application type: **Desktop app**
-   - Download JSON karo aur file ka naam **`client_secret.json`** rakh kar `d:\darshanfx\youtube-shorts-automation\` mein save karo.
+   - Download JSON karo aur file ka naam **`client_secret.json`** rakh kar **`D:\WEB Projects\youtube-shorts-automation\`** mein save karo.
 
 ---
 
 ## Step 3: `YOUTUBE_REFRESH_TOKEN` Generate Karo (1 baar)
-Apne PC par Python 3.11+ install hona chahiye (https://www.python.org/downloads/). Phir:
+Apne PC par Python 3.11+ install hona chahiye (https://www.python.org/downloads/) — install karte waqt **"Add python.exe to PATH"** tick zaroor karna! Phir:
 
 ```powershell
-cd d:\darshanfx\youtube-shorts-automation
+cd "D:\WEB Projects\youtube-shorts-automation"
 pip install google-auth-oauthlib
 python scripts/get_refresh_token.py
 ```
@@ -86,7 +87,8 @@ Jab preview pasand aa jaye:
 ---
 
 ## Optional Upgrades
-- **Apna Logo lagana**: Transparent PNG ko `assets/logo.png` naam se daal kar push kar do.
+- **Dry-run pehle kyun?** Step 5 mein real Hindi/Hinglish voiceover (`hi-IN-MadhurNeural`) wala FINAL Short MP4 bina YouTube par upload kiye preview karne milega!
+- **Apna Logo & Outro**: Aapka official HD **`assets/logo.png`** aur animated pen-nib **`assets/outro.mp4`** already lag chuke hain! Kabhi replace karna ho toh same filename se overwrite karke ye run karo: `git add assets; git commit -m "update brand assets"; git push`.
 - **Background Music**: Royalty-free track (YouTube Audio Library se) `assets/bg_music.mp3` naam se daal do — bot automatically soft volume par mix kar dega!
 - **Female Hindi Voice**: GitHub **Settings → Secrets and variables → Actions → Variables** mein `TTS_VOICE` = `hi-IN-SwaraNeural` set kar do!
 - **Schedule change**: `.github/workflows/upload-shorts.yml` mein `cron` line edit kar do (e.g., 2 Shorts/day = `'30 4,14 * * *'`).
